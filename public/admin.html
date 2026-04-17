@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — Gourmet QR</title>
+  <link rel="icon" href="images/favi.png" type="image/x-icon">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #e63946; --primary-dark: #c1121f;
+      --secondary: #1d3557; --bg: #f1f5f9;
+      --surface: #ffffff; --border: #e2e8f0;
+      --text: #1e293b; --muted: #64748b;
+      --success: #16a34a; --warning: #d97706; --info: #2563eb;
+      --radius: 12px; --shadow: 0 2px 12px rgba(0,0,0,.08);
+      --shadow-lg: 0 8px 32px rgba(0,0,0,.14);
+    }
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family: 'Poppins', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    /* ── Login Screen ── */
+    #loginScreen {
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, var(--secondary) 0%, #0f1f38 100%);
+      padding: 20px;
+    }
+    .login-card {
+      background: #fff; border-radius: 20px; padding: 40px;
+      width: 100%; max-width: 400px;
+      box-shadow: var(--shadow-lg);
+    }
+    .login-logo { display: flex; align-items: center; gap: 12px; margin-bottom: 32px; }
+    .login-logo img { width: 48px; height: 48px; border-radius: 12px; object-fit: cover; }
+    .login-logo h1 { font-size: 1.3rem; font-weight: 700; color: var(--secondary); }
+    .login-label { display: block; font-size: .82rem; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+    .login-input {
+      width: 100%; padding: 11px 14px; border: 1.5px solid var(--border);
+      border-radius: 8px; font-family: inherit; font-size: .9rem;
+      outline: none; transition: border-color .2s, box-shadow .2s;
+    }
+    .login-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(230,57,70,.1); }
+    .login-btn {
+      width: 100%; padding: 12px; background: var(--primary); color: #fff;
+      border: none; border-radius: 8px; font-size: .95rem; font-weight: 700;
+      cursor: pointer; transition: background .2s; margin-top: 8px;
+    }
+    .login-btn:hover { background: var(--primary-dark); }
+    #loginError { color: var(--primary); font-size: .82rem; margin-top: 8px; min-height: 20px; }
+
+    /* ── Admin Layout ── */
+    #adminApp { display: none; min-height: 100vh; }
+
+    .admin-sidebar {
+      position: fixed; top: 0; left: 0; width: 240px; height: 100vh;
+      background: linear-gradient(180deg, var(--secondary) 0%, #0f1f38 100%);
+      display: flex; flex-direction: column; z-index: 40; overflow-y: auto;
+      transition: transform .3s ease;
+    }
+    .sidebar-logo {
+      display: flex; align-items: center; gap: 10px;
+      padding: 20px 18px; border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+    .sidebar-logo img { width: 36px; height: 36px; border-radius: 8px; object-fit: cover; }
+    .sidebar-logo span { color: #fff; font-weight: 700; font-size: 1rem; }
+    .sidebar-nav { flex: 1; padding: 16px 10px; }
+    .nav-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 14px; border-radius: 8px; margin-bottom: 4px;
+      color: rgba(255,255,255,.72); font-size: .88rem; font-weight: 500;
+      cursor: pointer; transition: all .2s; text-decoration: none; border: none;
+      background: none; width: 100%; text-align: left;
+    }
+    .nav-item:hover { background: rgba(255,255,255,.08); color: #fff; }
+    .nav-item.active { background: var(--primary); color: #fff; }
+    .nav-item .nav-icon { font-size: 1.1rem; width: 22px; text-align: center; flex-shrink: 0; }
+    .sidebar-footer {
+      padding: 16px 10px;
+      border-top: 1px solid rgba(255,255,255,.08);
+    }
+    .logout-btn {
+      display: flex; align-items: center; gap: 10px;
+      width: 100%; padding: 10px 14px; border-radius: 8px;
+      background: rgba(230,57,70,.15); color: #fca5a5;
+      border: none; cursor: pointer; font-size: .88rem; font-weight: 500;
+      transition: background .2s;
+    }
+    .logout-btn:hover { background: rgba(230,57,70,.3); }
+
+    /* ── Main Content ── */
+    .admin-main {
+      margin-left: 240px;
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+    }
+    .admin-topbar {
+      background: #fff; border-bottom: 1px solid var(--border);
+      padding: 14px 28px; display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 30; box-shadow: 0 1px 4px rgba(0,0,0,.06);
+    }
+    .topbar-title { font-size: 1.1rem; font-weight: 700; color: var(--secondary); }
+    .topbar-badge {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff; font-size: .72rem; font-weight: 700; padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .admin-content { flex: 1; padding: 28px; }
+
+    /* ── Sections ── */
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* ── Stats Grid ── */
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; margin-bottom: 28px; }
+    .stat-card {
+      background: #fff; border-radius: var(--radius); padding: 20px;
+      box-shadow: var(--shadow); display: flex; align-items: center; gap: 14px;
+    }
+    .stat-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; flex-shrink: 0; }
+    .stat-icon.red    { background: rgba(230,57,70,.1); }
+    .stat-icon.blue   { background: rgba(37,99,235,.1); }
+    .stat-icon.green  { background: rgba(22,163,74,.1); }
+    .stat-icon.orange { background: rgba(217,119,6,.1); }
+    .stat-value { font-size: 1.5rem; font-weight: 800; color: var(--secondary); line-height: 1; margin-bottom: 4px; }
+    .stat-label { font-size: .78rem; color: var(--muted); font-weight: 500; }
+
+    /* ── Cards ── */
+    .card {
+      background: #fff; border-radius: var(--radius);
+      box-shadow: var(--shadow); overflow: hidden; margin-bottom: 24px;
+    }
+    .card-header {
+      padding: 16px 20px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: gap;
+    }
+    .card-title { font-size: .95rem; font-weight: 700; color: var(--secondary); }
+    .card-body { padding: 20px; }
+
+    /* ── Tables ── */
+    .data-table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+    .data-table th {
+      text-align: left; padding: 10px 14px; font-size: .75rem; font-weight: 600;
+      color: var(--muted); text-transform: uppercase; letter-spacing: .05em;
+      background: var(--bg); border-bottom: 1px solid var(--border);
+    }
+    .data-table td { padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    .data-table tr:last-child td { border-bottom: none; }
+    .data-table tr:hover td { background: #fafafa; }
+    .tbl-img { width: 40px; height: 40px; border-radius: 8px; object-fit: cover; }
+
+    /* ── Badges ── */
+    .badge {
+      display: inline-block; padding: 3px 10px; border-radius: 999px;
+      font-size: .72rem; font-weight: 700; white-space: nowrap;
+    }
+    .badge-green   { background: rgba(22,163,74,.1);  color: #16a34a; }
+    .badge-red     { background: rgba(220,38,38,.1);  color: #dc2626; }
+    .badge-yellow  { background: rgba(217,119,6,.1);  color: #b45309; }
+    .badge-blue    { background: rgba(37,99,235,.1);  color: #2563eb; }
+    .badge-gray    { background: rgba(100,116,139,.1); color: #475569; }
+
+    /* ── Buttons ── */
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 8px; font-size: .82rem; font-weight: 600; cursor: pointer; border: none; transition: all .2s; white-space: nowrap; }
+    .btn-sm { padding: 5px 10px; font-size: .75rem; border-radius: 6px; }
+    .btn-red    { background: var(--primary); color: #fff; }
+    .btn-red:hover { background: var(--primary-dark); }
+    .btn-blue   { background: var(--info); color: #fff; }
+    .btn-blue:hover { background: #1d4ed8; }
+    .btn-green  { background: var(--success); color: #fff; }
+    .btn-green:hover { background: #15803d; }
+    .btn-ghost  { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+    .btn-ghost:hover { color: var(--primary); border-color: var(--primary); }
+    .btn-icon { padding: 6px; width: 30px; height: 30px; justify-content: center; }
+
+    /* ── Forms ── */
+    .field-group { margin-bottom: 14px; }
+    .field-label { display: block; font-size: .8rem; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+    .field-input, .field-select, .field-textarea {
+      width: 100%; padding: 9px 13px; border: 1.5px solid var(--border);
+      border-radius: 8px; font-family: inherit; font-size: .88rem;
+      color: var(--text); background: #fff; outline: none;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .field-input:focus, .field-select:focus, .field-textarea:focus {
+      border-color: var(--primary); box-shadow: 0 0 0 3px rgba(230,57,70,.1);
+    }
+    .field-textarea { resize: vertical; min-height: 80px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } }
+
+    /* ── Modal ── */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,.55);
+      z-index: 50; display: flex; align-items: center; justify-content: center;
+      padding: 16px; backdrop-filter: blur(3px);
+    }
+    .modal-box {
+      background: #fff; border-radius: 16px; width: 100%; max-width: 600px;
+      max-height: 90vh; overflow-y: auto; box-shadow: var(--shadow-lg);
+      animation: fadeUp .25s ease;
+    }
+    @keyframes fadeUp { from { transform: translateY(16px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .modal-header {
+      padding: 18px 22px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; background: #fff; z-index: 1;
+    }
+    .modal-title { font-size: 1rem; font-weight: 700; }
+    .modal-close { background: var(--bg); border: none; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; font-size: 1rem; display: flex; align-items: center; justify-content: center; }
+    .modal-body { padding: 22px; }
+    .modal-footer { padding: 16px 22px; border-top: 1px solid var(--border); display: flex; gap: 10px; justify-content: flex-end; }
+
+    /* ── Toggle ── */
+    .toggle { position: relative; display: inline-block; width: 40px; height: 22px; }
+    .toggle input { display: none; }
+    .toggle-slider {
+      position: absolute; inset: 0; background: #ccc; border-radius: 22px; cursor: pointer;
+      transition: background .2s;
+    }
+    .toggle-slider::before {
+      content: ''; position: absolute; width: 16px; height: 16px; border-radius: 50%;
+      background: #fff; top: 3px; left: 3px; transition: transform .2s;
+    }
+    .toggle input:checked + .toggle-slider { background: var(--success); }
+    .toggle input:checked + .toggle-slider::before { transform: translateX(18px); }
+
+    /* ── Image upload preview ── */
+    .img-upload-area {
+      border: 2px dashed var(--border); border-radius: 10px; padding: 24px;
+      text-align: center; cursor: pointer; transition: border-color .2s, background .2s;
+    }
+    .img-upload-area:hover { border-color: var(--primary); background: rgba(230,57,70,.03); }
+    .img-preview { max-width: 100%; max-height: 120px; border-radius: 8px; margin-top: 10px; }
+
+    /* ── Orders table ── */
+    .order-status-select {
+      padding: 4px 10px; border: 1px solid var(--border); border-radius: 6px;
+      font-size: .78rem; font-weight: 600; cursor: pointer; background: #fff;
+    }
+
+    /* ── Toasts ── */
+    #toastContainer { position: fixed; bottom: 24px; right: 24px; z-index: 100; display: flex; flex-direction: column; gap: 8px; }
+    .toast-msg {
+      padding: 12px 20px; border-radius: 8px; color: #fff; font-size: .85rem; font-weight: 500;
+      box-shadow: var(--shadow-lg); animation: slideIn .3s ease; min-width: 220px;
+    }
+    @keyframes slideIn { from { transform: translateX(40px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    .toast-success { background: var(--success); }
+    .toast-error   { background: var(--primary); }
+
+    /* ── Responsive ── */
+    @media (max-width: 768px) {
+      .admin-sidebar { transform: translateX(-100%); }
+      .admin-sidebar.open { transform: translateX(0); }
+      .admin-main { margin-left: 0; }
+      .admin-content { padding: 16px; }
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+    }
+    .sidebar-toggle-btn {
+      display: none;
+      position: fixed; bottom: 20px; right: 20px; z-index: 50;
+      width: 48px; height: 48px; border-radius: 50%; background: var(--secondary);
+      color: #fff; border: none; font-size: 1.3rem; cursor: pointer;
+      box-shadow: var(--shadow-lg);
+    }
+    @media (max-width: 768px) { .sidebar-toggle-btn { display: flex; align-items: center; justify-content: center; } }
+
+    .hidden { display: none !important; }
+    .text-center { text-align: center; }
+    .text-sm { font-size: .82rem; }
+    .text-muted { color: var(--muted); }
+    .mb-4 { margin-bottom: 16px; }
+    .flex { display: flex; }
+    .gap-2 { gap: 8px; }
+    .items-center { align-items: center; }
+    .flex-wrap { flex-wrap: wrap; }
+    .w-full { width: 100%; }
+    .overflow-auto { overflow: auto; }
+  </style>
+</head>
+<body>
+
+<!-- ═══ LOGIN SCREEN ════════════════════════════════════════════════════════ -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-logo">
+      <img src="images/favi.png" alt="Logo">
+      <h1>Gourmet QR Admin</h1>
+    </div>
+    <div class="field-group">
+      <label class="login-label">Username</label>
+      <input type="text" id="loginUsername" class="login-input" placeholder="Enter username" autocomplete="username">
+    </div>
+    <div class="field-group">
+      <label class="login-label">Password</label>
+      <input type="password" id="loginPassword" class="login-input" placeholder="Enter password" autocomplete="current-password">
+    </div>
+    <div id="loginError"></div>
+    <button class="login-btn" id="loginBtn">Sign In</button>
+  </div>
+</div>
+
+<!-- ═══ ADMIN APP ═══════════════════════════════════════════════════════════ -->
+<div id="adminApp">
+
+  <!-- Sidebar -->
+  <aside class="admin-sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <img src="images/favi.png" alt="Logo">
+      <span>Gourmet QR</span>
+    </div>
+    <nav class="sidebar-nav">
+      <button class="nav-item active" data-section="dashboard">
+        <span class="nav-icon">📊</span> Dashboard
+      </button>
+      <button class="nav-item" data-section="menu">
+        <span class="nav-icon">🍽️</span> Menu Items
+      </button>
+      <button class="nav-item" data-section="categories">
+        <span class="nav-icon">🗂️</span> Categories
+      </button>
+      <button class="nav-item" data-section="orders">
+        <span class="nav-icon">📋</span> Orders
+      </button>
+      <button class="nav-item" data-section="tables">
+        <span class="nav-icon">🪑</span> Tables
+      </button>
+      <a href="/" target="_blank" class="nav-item" style="margin-top: 12px;">
+        <span class="nav-icon">🌐</span> View Site
+      </a>
+      <a href="/kitchen" target="_blank" class="nav-item">
+        <span class="nav-icon">👨‍🍳</span> Kitchen
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="logout-btn" id="logoutBtn">
+        <span>🚪</span> Logout
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="admin-main">
+    <header class="admin-topbar">
+      <span class="topbar-title" id="topbarTitle">Dashboard</span>
+      <span class="topbar-badge" id="adminUserBadge">admin</span>
+    </header>
+
+    <div class="admin-content">
+
+      <!-- ── Dashboard ── -->
+      <div id="section-dashboard" class="section active">
+        <div class="stats-grid" id="statsGrid">
+          <div class="stat-card"><div class="stat-icon orange">📋</div><div><div class="stat-value" id="s-total">—</div><div class="stat-label">Total Orders</div></div></div>
+          <div class="stat-card"><div class="stat-icon red">⏳</div><div><div class="stat-value" id="s-pending">—</div><div class="stat-label">Active Orders</div></div></div>
+          <div class="stat-card"><div class="stat-icon green">💰</div><div><div class="stat-value" id="s-revenue">—</div><div class="stat-label">Revenue</div></div></div>
+          <div class="stat-card"><div class="stat-icon blue">🍽️</div><div><div class="stat-value" id="s-items">—</div><div class="stat-label">Menu Items</div></div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Recent Orders</span><button class="btn btn-ghost btn-sm" onclick="loadSection('orders')">View all</button></div>
+          <div class="overflow-auto"><table class="data-table" id="recentOrdersTable"><thead><tr><th>Order #</th><th>Table</th><th>Status</th><th>Total</th><th>Time</th></tr></thead><tbody id="recentOrdersTbody"></tbody></table></div>
+        </div>
+      </div>
+
+      <!-- ── Menu Items ── -->
+      <div id="section-menu" class="section">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Menu Items</span>
+            <button class="btn btn-red" onclick="openMenuModal()">+ Add Item</button>
+          </div>
+          <div class="overflow-auto">
+            <table class="data-table">
+              <thead><tr><th>Image</th><th>Name (EN / کوردی)</th><th>Category</th><th>Price</th><th>Available</th><th>Actions</th></tr></thead>
+              <tbody id="menuTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Categories ── -->
+      <div id="section-categories" class="section">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Categories</span>
+            <button class="btn btn-red" onclick="openCatModal()">+ Add Category</button>
+          </div>
+          <div class="overflow-auto">
+            <table class="data-table">
+              <thead><tr><th>#</th><th>English</th><th>کوردی (Sorani)</th><th>Kurdî (Bahdini)</th><th>Order</th><th>Actions</th></tr></thead>
+              <tbody id="catTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Orders ── -->
+      <div id="section-orders" class="section">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Orders</span>
+            <div class="flex gap-2 flex-wrap">
+              <select id="orderFilter" class="field-select" style="width:auto;padding:6px 12px;font-size:.82rem;" onchange="loadOrders()">
+                <option value="">All</option>
+                <option value="pending">Pending</option>
+                <option value="preparing">Preparing</option>
+                <option value="ready">Ready</option>
+                <option value="delivered">Delivered</option>
+                <option value="cancelled">Cancelled</option>
+              </select>
+              <button class="btn btn-ghost btn-sm" onclick="loadOrders()">↻ Refresh</button>
+            </div>
+          </div>
+          <div class="overflow-auto">
+            <table class="data-table">
+              <thead><tr><th>Order #</th><th>Table</th><th>Status</th><th>Total</th><th>Notes</th><th>Time</th><th>Action</th></tr></thead>
+              <tbody id="ordersTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Tables ── -->
+      <div id="section-tables" class="section">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Tables & QR Codes</span>
+            <button class="btn btn-red" onclick="openTableModal()">+ Add Table</button>
+          </div>
+          <div class="overflow-auto">
+            <table class="data-table">
+              <thead><tr><th>#</th><th>Table Number</th><th>QR URL</th><th>QR Code</th><th>Actions</th></tr></thead>
+              <tbody id="tablesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /admin-content -->
+  </div><!-- /admin-main -->
+</div><!-- /adminApp -->
+
+<!-- Sidebar toggle (mobile) -->
+<button class="sidebar-toggle-btn" id="sidebarToggle">☰</button>
+
+<!-- ═══ MENU MODAL ══════════════════════════════════════════════════════════ -->
+<div id="menuModal" class="modal-overlay hidden">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span class="modal-title" id="menuModalTitle">Add Menu Item</span>
+      <button class="modal-close" onclick="closeMenuModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="menuItemId">
+      <div class="form-grid">
+        <div class="field-group">
+          <label class="field-label">Name (English) *</label>
+          <input type="text" id="mName" class="field-input" placeholder="e.g. Grilled Chicken">
+        </div>
+        <div class="field-group">
+          <label class="field-label">Price (IQD) *</label>
+          <input type="number" id="mPrice" class="field-input" placeholder="e.g. 5000" step="100">
+        </div>
+        <div class="field-group">
+          <label class="field-label">Name (کوردی - Sorani)</label>
+          <input type="text" id="mNameSorani" class="field-input" placeholder="ناوی کوردی" dir="rtl">
+        </div>
+        <div class="field-group">
+          <label class="field-label">Name (Kurdî - Bahdini)</label>
+          <input type="text" id="mNameBahdini" class="field-input" placeholder="Navê Kurdî">
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="field-group">
+          <label class="field-label">Category *</label>
+          <select id="mCategory" class="field-select"></select>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Allergens (comma-separated)</label>
+          <input type="text" id="mAllergens" class="field-input" placeholder="e.g. nuts, dairy">
+        </div>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Description (English)</label>
+        <textarea id="mDesc" class="field-textarea" placeholder="Item description..."></textarea>
+      </div>
+      <div class="form-grid">
+        <div class="field-group">
+          <label class="field-label">Description (کوردی)</label>
+          <textarea id="mDescSorani" class="field-textarea" placeholder="وەسف بنووسە..." dir="rtl" style="min-height:60px;"></textarea>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Description (Kurdî)</label>
+          <textarea id="mDescBahdini" class="field-textarea" placeholder="Ravekirin binivîse..." style="min-height:60px;"></textarea>
+        </div>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Image</label>
+        <div class="img-upload-area" id="imgUploadArea" onclick="document.getElementById('mImageFile').click()">
+          <div id="imgUploadPlaceholder">📷 Click to upload image (max 5 MB)</div>
+          <img id="imgPreview" class="img-preview hidden" src="" alt="">
+        </div>
+        <input type="file" id="mImageFile" accept="image/*" class="hidden" onchange="handleImageSelect(this)">
+        <input type="text" id="mImageUrl" class="field-input" placeholder="Or paste image URL" style="margin-top:8px;">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeMenuModal()">Cancel</button>
+      <button class="btn btn-red" id="saveMenuBtn" onclick="saveMenuItem()">Save Item</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ CATEGORY MODAL ══════════════════════════════════════════════════════ -->
+<div id="catModal" class="modal-overlay hidden">
+  <div class="modal-box" style="max-width:460px;">
+    <div class="modal-header">
+      <span class="modal-title" id="catModalTitle">Add Category</span>
+      <button class="modal-close" onclick="closeCatModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="catId">
+      <div class="field-group">
+        <label class="field-label">Name (English) *</label>
+        <input type="text" id="cName" class="field-input" placeholder="e.g. Main Courses">
+      </div>
+      <div class="field-group">
+        <label class="field-label">Name (کوردی - Sorani)</label>
+        <input type="text" id="cNameSorani" class="field-input" placeholder="ناوی کوردی" dir="rtl">
+      </div>
+      <div class="field-group">
+        <label class="field-label">Name (Kurdî - Bahdini)</label>
+        <input type="text" id="cNameBahdini" class="field-input" placeholder="Navê Kurdî">
+      </div>
+      <div class="field-group">
+        <label class="field-label">Display Order</label>
+        <input type="number" id="cOrder" class="field-input" placeholder="e.g. 1" value="0">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeCatModal()">Cancel</button>
+      <button class="btn btn-red" onclick="saveCategory()">Save Category</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TABLE MODAL ══════════════════════════════════════════════════════════ -->
+<div id="tableModal" class="modal-overlay hidden">
+  <div class="modal-box" style="max-width:360px;">
+    <div class="modal-header">
+      <span class="modal-title">Add Table</span>
+      <button class="modal-close" onclick="closeTableModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field-group">
+        <label class="field-label">Table Number *</label>
+        <input type="number" id="tNumber" class="field-input" placeholder="e.g. 4" min="1">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeTableModal()">Cancel</button>
+      <button class="btn btn-red" onclick="saveTable()">Add Table</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div id="toastContainer"></div>
+
+<script src="/js/admin.js"></script>
+</body>
+</html>

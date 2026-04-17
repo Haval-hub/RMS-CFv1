@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kitchen Display — Gourmet QR</title>
+  <link rel="icon" href="images/favi.png" type="image/x-icon">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --pending:   #f59e0b;
+      --preparing: #3b82f6;
+      --ready:     #10b981;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── Top bar ── */
+    .topbar {
+      background: #1e293b;
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 14px; }
+    .topbar-logo { width: 36px; height: 36px; border-radius: 8px; object-fit: cover; }
+    .topbar-title { font-size: 1.1rem; font-weight: 700; }
+    .topbar-sub { font-size: .78rem; color: var(--muted); }
+    .topbar-right { display: flex; align-items: center; gap: 12px; }
+    .refresh-btn {
+      background: rgba(255,255,255,.06);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 16px;
+      border-radius: 8px;
+      font-size: .8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .2s;
+    }
+    .refresh-btn:hover { background: rgba(255,255,255,.12); }
+    .auto-refresh-badge {
+      background: rgba(16,185,129,.15);
+      color: #34d399;
+      font-size: .72rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pulse-dot {
+      width: 7px; height: 7px;
+      background: #34d399;
+      border-radius: 50%;
+      animation: pulse 1.5s infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(1.3)} }
+
+    .countdown { font-size: .78rem; color: var(--muted); }
+
+    /* ── Stats ── */
+    .stats-bar {
+      display: flex;
+      gap: 12px;
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+    }
+    .stat-chip {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--card);
+      border-radius: 10px;
+      padding: 10px 16px;
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+    }
+    .stat-chip-num { font-size: 1.4rem; font-weight: 800; }
+    .stat-chip-label { font-size: .72rem; color: var(--muted); font-weight: 500; }
+    .stat-chip.pending  .stat-chip-num { color: var(--pending); }
+    .stat-chip.preparing .stat-chip-num { color: var(--preparing); }
+    .stat-chip.ready    .stat-chip-num { color: var(--ready); }
+
+    /* ── Grid ── */
+    .orders-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 18px;
+      padding: 24px;
+    }
+
+    /* ── Order Card ── */
+    .order-card {
+      background: var(--card);
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform .2s, box-shadow .2s;
+    }
+    .order-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,.3); }
+
+    .order-card-header {
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+    }
+    .order-card-header.pending  { background: rgba(245,158,11,.08); border-left: 4px solid var(--pending); }
+    .order-card-header.preparing { background: rgba(59,130,246,.08); border-left: 4px solid var(--preparing); }
+
+    .order-id { font-weight: 800; font-size: 1rem; }
+    .order-table { font-size: .8rem; color: var(--muted); margin-top: 2px; }
+    .status-badge {
+      padding: 4px 12px; border-radius: 999px; font-size: .72rem; font-weight: 700;
+    }
+    .status-badge.pending  { background: rgba(245,158,11,.2); color: var(--pending); }
+    .status-badge.preparing { background: rgba(59,130,246,.2); color: var(--preparing); }
+    .status-badge.ready    { background: rgba(16,185,129,.2); color: var(--ready); }
+
+    .order-items { padding: 14px 16px; flex: 1; }
+    .order-item { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,.05); }
+    .order-item:last-child { border-bottom: none; }
+    .item-name { font-weight: 600; font-size: .88rem; }
+    .item-qty { background: rgba(255,255,255,.08); color: var(--text); font-weight: 700; font-size: .78rem; padding: 3px 10px; border-radius: 999px; }
+
+    .order-notes {
+      margin: 8px 16px 0;
+      padding: 8px 12px;
+      background: rgba(245,158,11,.08);
+      border-radius: 8px;
+      font-size: .78rem;
+      color: #fcd34d;
+      border-left: 3px solid var(--pending);
+    }
+
+    .order-footer {
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid var(--border);
+      margin-top: 10px;
+    }
+    .order-time { font-size: .72rem; color: var(--muted); }
+    .order-total { font-weight: 700; font-size: .88rem; color: var(--ready); }
+
+    .action-btn {
+      width: 100%;
+      margin: 0 16px 14px;
+      width: calc(100% - 32px);
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: .85rem;
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .action-btn.to-preparing { background: var(--preparing); color: #fff; }
+    .action-btn.to-preparing:hover { background: #2563eb; }
+    .action-btn.to-ready { background: var(--ready); color: #fff; }
+    .action-btn.to-ready:hover { background: #059669; }
+    .action-btn.to-delivered { background: rgba(255,255,255,.1); color: var(--muted); }
+    .action-btn.to-delivered:hover { background: rgba(255,255,255,.2); }
+
+    /* ── Empty State ── */
+    .empty-state {
+      grid-column: 1/-1;
+      text-align: center;
+      padding: 80px 24px;
+    }
+    .empty-icon { font-size: 4rem; margin-bottom: 16px; opacity: .5; }
+    .empty-title { font-size: 1.2rem; font-weight: 700; color: var(--muted); }
+    .empty-sub { font-size: .88rem; color: #475569; margin-top: 6px; }
+
+    /* ── Toast ── */
+    #toast {
+      position: fixed; bottom: 24px; right: 24px;
+      background: #1e293b; color: #fff; padding: 12px 22px;
+      border-radius: 10px; font-size: .85rem; font-weight: 500;
+      box-shadow: 0 4px 20px rgba(0,0,0,.4); z-index: 50;
+      transition: opacity .3s, transform .3s;
+      opacity: 0; transform: translateY(10px); pointer-events: none;
+    }
+    #toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+<!-- Top bar -->
+<header class="topbar">
+  <div class="topbar-left">
+    <img src="/images/favi.png" alt="Logo" class="topbar-logo">
+    <div>
+      <div class="topbar-title">🍳 Kitchen Display</div>
+      <div class="topbar-sub">Active orders — auto-refreshes every 30s</div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <span class="auto-refresh-badge"><span class="pulse-dot"></span> Live</span>
+    <span class="countdown" id="countdown">30s</span>
+    <button class="refresh-btn" onclick="fetchOrders()">↻ Refresh</button>
+    <a href="/" style="color: var(--muted); font-size:.8rem; text-decoration:none;">← Menu</a>
+  </div>
+</header>
+
+<!-- Stats bar -->
+<div class="stats-bar">
+  <div class="stat-chip pending">
+    <div>
+      <div class="stat-chip-num" id="statPending">0</div>
+      <div class="stat-chip-label">Pending</div>
+    </div>
+  </div>
+  <div class="stat-chip preparing">
+    <div>
+      <div class="stat-chip-num" id="statPreparing">0</div>
+      <div class="stat-chip-label">Preparing</div>
+    </div>
+  </div>
+  <div class="stat-chip ready">
+    <div>
+      <div class="stat-chip-num" id="statReady">0</div>
+      <div class="stat-chip-label">Ready</div>
+    </div>
+  </div>
+</div>
+
+<!-- Orders grid -->
+<div class="orders-grid" id="ordersGrid">
+  <div class="empty-state">
+    <div class="empty-icon">⏳</div>
+    <div class="empty-title">Loading orders...</div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const STATUS_NEXT = {
+  pending:   'preparing',
+  preparing: 'ready',
+  ready:     'delivered',
+};
+const STATUS_LABEL = {
+  pending:   '▶ Start Preparing',
+  preparing: '✔ Mark Ready',
+  ready:     '🚀 Mark Delivered',
+};
+const STATUS_CLASS = {
+  pending:   'to-preparing',
+  preparing: 'to-ready',
+  ready:     'to-delivered',
+};
+
+let orders = [];
+let countdown = 30;
+let timer;
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function formatTime(iso) {
+  const d = new Date(iso);
+  return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+
+function renderOrders(list) {
+  const grid = document.getElementById('ordersGrid');
+  const pending   = list.filter(o => o.status === 'pending').length;
+  const preparing = list.filter(o => o.status === 'preparing').length;
+  const ready     = list.filter(o => o.status === 'ready').length;
+
+  document.getElementById('statPending').textContent   = pending;
+  document.getElementById('statPreparing').textContent = preparing;
+  document.getElementById('statReady').textContent     = ready;
+
+  if (!list.length) {
+    grid.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">✅</div>
+        <div class="empty-title">All clear!</div>
+        <div class="empty-sub">No active orders right now.</div>
+      </div>`;
+    return;
+  }
+
+  grid.innerHTML = list.map(order => {
+    const next = STATUS_NEXT[order.status];
+    const total = typeof order.total_amount === 'number' ? order.total_amount.toFixed(0) : '—';
+    return `
+      <div class="order-card">
+        <div class="order-card-header ${order.status}">
+          <div>
+            <div class="order-id">Order #${order.order_id}</div>
+            <div class="order-table">🪑 Table ${order.table_number}</div>
+          </div>
+          <span class="status-badge ${order.status}">${order.status.toUpperCase()}</span>
+        </div>
+        <div class="order-items">
+          ${order.items.map(item => `
+            <div class="order-item">
+              <span class="item-name">${item.item_name}</span>
+              <span class="item-qty">× ${item.quantity}</span>
+            </div>
+          `).join('')}
+        </div>
+        ${order.special_requests ? `<div class="order-notes">📝 ${order.special_requests}</div>` : ''}
+        <div class="order-footer">
+          <span class="order-time">🕐 ${formatTime(order.created_at)}</span>
+          <span class="order-total">IQD ${total}</span>
+        </div>
+        ${next ? `
+          <button class="action-btn ${STATUS_CLASS[order.status]}"
+            onclick="updateStatus(${order.order_id}, '${next}')">
+            ${STATUS_LABEL[order.status]}
+          </button>
+        ` : ''}
+      </div>
+    `;
+  }).join('');
+}
+
+async function fetchOrders() {
+  try {
+    const res = await fetch('/api/kitchen/orders');
+    orders = await res.json();
+    renderOrders(orders);
+  } catch (err) {
+    document.getElementById('ordersGrid').innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">⚠️</div>
+        <div class="empty-title">Connection error</div>
+        <div class="empty-sub">Could not reach the server. Retrying...</div>
+      </div>`;
+  }
+}
+
+async function updateStatus(orderId, newStatus) {
+  try {
+    const res = await fetch(`/api/orders/${orderId}/status`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status: newStatus }),
+    });
+    if (!res.ok) throw new Error();
+    showToast(`Order #${orderId} → ${newStatus}`);
+    await fetchOrders();
+  } catch {
+    showToast('Failed to update status');
+  }
+}
+
+function startCountdown() {
+  clearInterval(timer);
+  countdown = 30;
+  document.getElementById('countdown').textContent = `${countdown}s`;
+  timer = setInterval(() => {
+    countdown--;
+    document.getElementById('countdown').textContent = `${countdown}s`;
+    if (countdown <= 0) {
+      fetchOrders();
+      countdown = 30;
+    }
+  }, 1000);
+}
+
+fetchOrders();
+startCountdown();
+</script>
+</body>
+</html>

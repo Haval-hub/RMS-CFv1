@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gourmet QR — Digital Menu</title>
+    <link rel="icon" href="images/favi.png" type="image/x-icon">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ═══ NAVBAR ═══════════════════════════════════════════════════════════════ -->
+<nav class="navbar fixed w-full z-50" id="navbar">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center justify-between h-16">
+
+      <!-- Logo -->
+      <a href="#home" class="flex items-center gap-2 logo-link">
+        <img src="images/favi.png" alt="Logo" class="h-10 w-10 rounded-xl object-cover">
+        <span class="text-xl font-bold text-white" id="brandName">Gourmet QR</span>
+      </a>
+
+      <!-- Desktop Links -->
+      <div class="hidden md:flex items-center gap-6">
+        <a href="#home"    class="nav-link" data-i18n="nav.home">Home</a>
+        <a href="#menu"    class="nav-link" data-i18n="nav.menu">Menu</a>
+        <a href="/kitchen" class="nav-link" data-i18n="nav.kitchen">Kitchen</a>
+        <a href="#about"   class="nav-link" data-i18n="nav.about">About</a>
+        <a href="#contact" class="nav-link" data-i18n="nav.contact">Contact</a>
+
+        <!-- Language Switcher -->
+        <div class="lang-switcher">
+          <button class="lang-btn active" data-lang="en">EN</button>
+          <button class="lang-btn" data-lang="sorani">کوردی</button>
+          <button class="lang-btn" data-lang="bahdini">Kurdî</button>
+        </div>
+
+        <!-- Cart Button -->
+        <button id="cartBtn" class="cart-btn">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+          </svg>
+          <span data-i18n="nav.cart">Cart</span>
+          <span id="cartCount" class="cart-badge">0</span>
+        </button>
+      </div>
+
+      <!-- Mobile: cart + hamburger -->
+      <div class="flex md:hidden items-center gap-3">
+        <button id="cartBtnMobile" class="cart-btn-mobile">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+          </svg>
+          <span id="cartCountMobile" class="cart-badge">0</span>
+        </button>
+        <button id="menuToggle" class="hamburger" aria-label="Toggle menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Drawer -->
+  <div id="mobileMenu" class="mobile-menu hidden">
+    <a href="#home"    class="mobile-link" data-i18n="nav.home">Home</a>
+    <a href="#menu"    class="mobile-link" data-i18n="nav.menu">Menu</a>
+    <a href="/kitchen" class="mobile-link" data-i18n="nav.kitchen">Kitchen</a>
+    <a href="#about"   class="mobile-link" data-i18n="nav.about">About</a>
+    <a href="#contact" class="mobile-link" data-i18n="nav.contact">Contact</a>
+    <div class="flex gap-2 px-4 py-3">
+      <button class="lang-btn active" data-lang="en">EN</button>
+      <button class="lang-btn" data-lang="sorani">کوردی</button>
+      <button class="lang-btn" data-lang="bahdini">Kurdî</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══ HERO ══════════════════════════════════════════════════════════════════ -->
+<section id="home" class="hero-section">
+  <div class="hero-overlay"></div>
+  <img src="/images/hero-bg.jpg" alt="" class="hero-bg-img" aria-hidden="true">
+  <div class="hero-content">
+    <div class="hero-badge" data-i18n="nav.menu">Menu</div>
+    <h1 class="hero-title" data-i18n="hero.title">Scan. Order. Enjoy.</h1>
+    <p class="hero-subtitle" data-i18n="hero.subtitle">Experience contactless dining at its finest</p>
+    <a href="#menu" class="hero-cta" data-i18n="hero.cta">View Menu</a>
+    <p id="tableIndicator" class="table-badge hidden"></p>
+  </div>
+</section>
+
+<!-- ═══ MENU ══════════════════════════════════════════════════════════════════ -->
+<section id="menu" class="section-pad bg-surface">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <h2 class="section-title" data-i18n="menu.title">Our Menu</h2>
+
+    <!-- Category Filter -->
+    <div id="categories" class="category-scroll"></div>
+
+    <!-- Menu Grid -->
+    <div id="menuItems" class="menu-grid">
+      <div class="loading-spinner">
+        <div class="spinner"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ ABOUT ═════════════════════════════════════════════════════════════════ -->
+<section id="about" class="section-pad bg-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+      <div>
+        <h2 class="section-title text-start mb-6" data-i18n="about.title">About Us</h2>
+        <p class="text-gray-600 mb-8 leading-relaxed" data-i18n="about.text">
+          Experience the future of dining with our innovative QR code ordering system.
+        </p>
+        <div class="grid grid-cols-2 gap-4">
+          <div class="feature-card">
+            <div class="feature-icon">⚡</div>
+            <h3 class="font-semibold mb-1" data-i18n="about.quick">Quick Service</h3>
+            <p class="text-sm text-gray-500" data-i18n="about.quickText">Order directly from your table</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">🍽️</div>
+            <h3 class="font-semibold mb-1" data-i18n="about.fresh">Fresh Food</h3>
+            <p class="text-sm text-gray-500" data-i18n="about.freshText">Made with premium ingredients</p>
+          </div>
+        </div>
+      </div>
+      <div class="relative">
+        <img src="images/about.webp" alt="Restaurant" class="rounded-2xl shadow-2xl w-full object-cover">
+        <div class="about-badge">
+          <span class="text-2xl font-bold text-primary">100%</span>
+          <span class="text-xs text-gray-500 block">Fresh Daily</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ CONTACT ════════════════════════════════════════════════════════════════ -->
+<section id="contact" class="section-pad bg-surface">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <h2 class="section-title" data-i18n="contact.title">Contact Us</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+      <form id="contactForm" class="contact-form space-y-4">
+        <div>
+          <label class="form-label" data-i18n="contact.name">Name</label>
+          <input type="text" class="form-input" required>
+        </div>
+        <div>
+          <label class="form-label" data-i18n="contact.email">Email</label>
+          <input type="email" class="form-input" required>
+        </div>
+        <div>
+          <label class="form-label" data-i18n="contact.message">Message</label>
+          <textarea class="form-input h-32 resize-none" required></textarea>
+        </div>
+        <button type="submit" class="btn-primary w-full" data-i18n="contact.send">Send Message</button>
+      </form>
+      <div class="space-y-6">
+        <div class="info-card">
+          <div class="info-icon">📍</div>
+          <div>
+            <h3 class="font-semibold mb-1" data-i18n="contact.location">Location</h3>
+            <p class="text-gray-500 text-sm">123 Restaurant Street, City</p>
+          </div>
+        </div>
+        <div class="info-card">
+          <div class="info-icon">🕐</div>
+          <div>
+            <h3 class="font-semibold mb-1" data-i18n="contact.hours">Hours</h3>
+            <p class="text-gray-500 text-sm" id="hoursText">Mon – Fri: 11am – 10pm</p>
+          </div>
+        </div>
+        <div class="info-card">
+          <div class="info-icon">📞</div>
+          <div>
+            <h3 class="font-semibold mb-1">Phone / Email</h3>
+            <p class="text-gray-500 text-sm">(123) 456-7890</p>
+            <p class="text-gray-500 text-sm">info@restaurantqr.com</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FOOTER ════════════════════════════════════════════════════════════════ -->
+<footer class="site-footer">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8">
+      <div>
+        <div class="flex items-center gap-2 mb-4">
+          <img src="images/favi.png" alt="" class="h-8 w-8 rounded-lg">
+          <span class="font-bold text-white">Gourmet QR</span>
+        </div>
+        <p class="text-gray-400 text-sm" data-i18n="footer.aboutText">Modern dining experience with traditional values.</p>
+      </div>
+      <div>
+        <h4 class="footer-heading" data-i18n="footer.links">Quick Links</h4>
+        <div class="space-y-2">
+          <a href="#home"    class="footer-link" data-i18n="nav.home">Home</a>
+          <a href="#menu"    class="footer-link" data-i18n="nav.menu">Menu</a>
+          <a href="#about"   class="footer-link" data-i18n="nav.about">About</a>
+          <a href="#contact" class="footer-link" data-i18n="nav.contact">Contact</a>
+        </div>
+      </div>
+      <div>
+        <h4 class="footer-heading" data-i18n="footer.contact">Contact</h4>
+        <div class="space-y-1 text-gray-400 text-sm">
+          <p>123 Restaurant Street</p>
+          <p>(123) 456-7890</p>
+          <p>info@restaurantqr.com</p>
+        </div>
+      </div>
+      <div>
+        <h4 class="footer-heading" data-i18n="footer.follow">Follow Us</h4>
+        <div class="flex gap-3">
+          <a href="#" class="social-icon" aria-label="Facebook">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+            </svg>
+          </a>
+          <a href="#" class="social-icon" aria-label="Instagram">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="border-t border-gray-700 mt-8 pt-6 text-center text-gray-500 text-sm">
+      <p>© 2025 Gourmet QR. All rights reserved. | <a href="/admin" class="text-gray-400 hover:text-white transition">Admin</a></p>
+    </div>
+  </div>
+</footer>
+
+<!-- ═══ CART SIDEBAR ══════════════════════════════════════════════════════════ -->
+<div id="cartOverlay" class="cart-overlay hidden"></div>
+<aside id="cartSidebar" class="cart-sidebar">
+  <div class="cart-header">
+    <h2 class="text-lg font-bold" data-i18n="cart.title">Your Cart</h2>
+    <button id="closeCart" class="close-btn" aria-label="Close cart">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+      </svg>
+    </button>
+  </div>
+
+  <div id="cartItems" class="cart-items-list"></div>
+
+  <div class="cart-footer">
+    <div class="flex justify-between items-center mb-3">
+      <span class="font-bold text-lg" data-i18n="cart.total">Total</span>
+      <span id="cartTotal" class="text-xl font-bold text-primary">$0.00</span>
+    </div>
+    <div class="mb-4">
+      <label class="form-label text-sm" data-i18n="cart.specialRequests">Special Requests</label>
+      <input type="text" id="special_requests" class="form-input mt-1" id="specialRequests"
+        data-i18n-placeholder="cart.specialPlaceholder" placeholder="Any special requests?">
+    </div>
+    <button id="placeOrder" class="btn-primary w-full" data-i18n="cart.placeOrder">Place Order</button>
+  </div>
+</aside>
+
+<!-- ═══ ORDER SUCCESS MODAL ════════════════════════════════════════════════════ -->
+<div id="successModal" class="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50 hidden">
+  <div class="success-modal">
+    <div class="success-icon">✅</div>
+    <h2 class="text-2xl font-bold mb-2" data-i18n="order.success">Order placed successfully!</h2>
+    <p class="text-gray-500" data-i18n="order.successSub">We're preparing your food.</p>
+  </div>
+</div>
+
+<!-- Scripts -->
+<script src="/js/i18n.js"></script>
+<script src="/js/main.js"></script>
+<script src="/js/menu.js"></script>
+<script src="/js/cart.js"></script>
+
+</body>
+</html>

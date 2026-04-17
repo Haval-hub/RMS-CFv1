@@ -1,0 +1,21 @@
+{
+  "name": "restaurant-qr",
+  "version": "2.0.0",
+  "description": "Restaurant QR code ordering system — Cloudflare Workers",
+  "private": true,
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:create": "wrangler d1 create restaurant-db",
+    "db:migrate": "wrangler d1 execute restaurant-db --remote --file=schema.sql",
+    "db:migrate:local": "wrangler d1 execute restaurant-db --local --file=schema.sql",
+    "r2:create": "wrangler r2 bucket create restaurant-images"
+  },
+  "dependencies": {
+    "hono": "^4.6.0"
+  },
+  "devDependencies": {
+    "wrangler": "^3.80.0",
+    "@cloudflare/workers-types": "^4.20241022.0"
+  }
+}

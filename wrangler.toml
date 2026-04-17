@@ -1,0 +1,24 @@
+name = "restaurant-qr"
+main = "worker.js"
+compatibility_date = "2024-09-23"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "restaurant-db"
+database_id = "15f53caa-1371-4470-88c8-81cfde18820f"
+
+# R2 image uploads — enable after activating R2 in Cloudflare Dashboard
+# [[r2_buckets]]
+# binding = "IMAGES"
+# bucket_name = "restaurant-images"
+
+[vars]
+ADMIN_USERNAME = "admin"
+
+# Set secrets via: wrangler secret put JWT_SECRET
+#                  wrangler secret put ADMIN_PASSWORD
